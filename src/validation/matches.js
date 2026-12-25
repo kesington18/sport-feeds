@@ -22,8 +22,8 @@ const isoDateTimeSchema = z.string().refine(
 export const createMatchSchema = z
   .object({
     sport: z.string().min(1),
-    homeTeam: z.string().min(1),
-    awayTeam: z.string().min(1),
+    homeTeam: z.string().min(1).max(100),
+    awayTeam: z.string().min(1).max(100),
     startTime: isoDateTimeSchema,
     endTime: isoDateTimeSchema,
     homeScore: z.number().int().nonnegative().max(2147483647).optional(),
