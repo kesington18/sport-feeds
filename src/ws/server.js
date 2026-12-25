@@ -28,7 +28,9 @@ export function attachWebsocketServer(server) {
         maxPayload: 1024 * 1024,
     })   
 
-    wss.on("connection", async (socket, run) => {
+    wss.on("connection", async (socket, req) => {
+        socket.on("error", console.error);
+
         if(wsArcjet){
             try {
                 const decision = await wsArcjet.protect(req);
@@ -52,8 +54,6 @@ export function attachWebsocketServer(server) {
         socket.on("pong", () => { socket.isAlive = true; });
  
         sendjson(socket, {type: "welcome"});
-
-        socket.on("error", console.error);
     });
 
     const interval = setInterval(() => {
