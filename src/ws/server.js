@@ -1,4 +1,5 @@
 import { WebSocket, WebSocketServer } from "ws";
+<<<<<<< HEAD
 import {wsArcjet} from "../arcjet.js"
 
 const matchSubscribers = new Map();
@@ -42,6 +43,11 @@ function broadcastToMatch(matchId, payload) {
         }
     }
 }
+=======
+import { wsArcjet } from "../arcjet.js";
+
+const MAX_BUFFERED_AMOUNT = 1024 * 1024;
+>>>>>>> origin/main
 
 function sendjson(socket, payload) {
     if(socket.readyState !== WebSocket.OPEN) return;
@@ -52,12 +58,17 @@ function sendjson(socket, payload) {
 function broadcastToAll(wss, payload){
     for (const client of wss.clients) {
         if(client.readyState !== WebSocket.OPEN) continue;
+        if(client.bufferedAmount > MAX_BUFFERED_AMOUNT) {
+            client.terminate();
+            continue;
+        }
 
         client.send(JSON.stringify(payload));
     }
 }
 
 
+<<<<<<< HEAD
 function handleMessage(socket, data) {
     let message;
 
@@ -102,10 +113,17 @@ export function attachWebSocketServer(server) {
         }
 
         if (wsArcjet) {
+=======
+    wss.on("connection", async (socket, req) => {
+        socket.on("error", console.error);
+
+        if(wsArcjet){
+>>>>>>> origin/main
             try {
                 const decision = await wsArcjet.protect(req);
 
                 if (decision.isDenied()) {
+<<<<<<< HEAD
                     if (decision.reason.isRateLimit()) {
                         socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n');
                     } else {
@@ -118,10 +136,22 @@ export function attachWebSocketServer(server) {
                 console.error('WS upgrade protection error', e);
                 socket.write('HTTP/1.1 500 Internal Server Error\r\n\r\n');
                 socket.destroy();
+=======
+                    const code = decision.reason.isRateLimit() ? 1013 : 1008;
+                    const reason = decision.reason.isRateLimit() ? "Rate limit exceeded" : "Access denied";
+
+                    socket.close(code, reason);
+                    return;
+                }
+            } catch (e) {
+                console.error("ws connection error", e);
+                socket.close(1011, "Server security error");
+>>>>>>> origin/main
                 return;
             }
         }
 
+<<<<<<< HEAD
         wss.handleUpgrade(req, socket, head, (ws) => {
             wss.emit('connection', ws, req);
         });
@@ -148,6 +178,13 @@ export function attachWebSocketServer(server) {
         })
 
         socket.on('error', console.error);
+=======
+
+        socket.isAlive = true;
+        socket.on("pong", () => { socket.isAlive = true; });
+ 
+        sendjson(socket, {type: "welcome"});
+>>>>>>> origin/main
     });
 
     const interval = setInterval(() => {
