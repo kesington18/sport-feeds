@@ -1,3 +1,4 @@
+import "dotenv/config";
 import AgentAPI from "apminsight";
 
 const configuredPort = process.env.PORT;
