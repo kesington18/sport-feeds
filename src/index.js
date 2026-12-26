@@ -2,13 +2,9 @@ import express from 'express';
 import http from "http";
 import { isIP } from "node:net";
 import { matchRouter } from './routes/matches.js';
-<<<<<<< HEAD
 import { attachWebSocketServer } from './ws/server.js';
 import { commentaryRouter } from './routes/commentary.js';
-=======
-import { attachWebsocketServer } from './ws/server.js';
 import { securityMiddleware } from './arcjet.js';
->>>>>>> origin/main
 
 const configuredPort = process.env.PORT;
 const PORT = configuredPort === undefined || configuredPort.trim() === "" ? 8000 : Number(configuredPort);
