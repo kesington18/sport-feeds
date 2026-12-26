@@ -2,7 +2,8 @@ import express from 'express';
 import http from "http";
 import { isIP } from "node:net";
 import { matchRouter } from './routes/matches.js';
-import { attachWebsocketServer } from './ws/server.js';
+import { attachWebSocketServer } from './ws/server.js';
+import { commentaryRouter } from './routes/commentary.js';
 
 const configuredPort = process.env.PORT;
 const PORT = configuredPort === undefined || configuredPort.trim() === "" ? 8000 : Number(configuredPort);
@@ -27,14 +28,16 @@ const server = http.createServer(app);
 app.use(express.json());
 
 app.use('/matches', matchRouter);
+app.use("/matches/:id/commentary", commentaryRouter);
 
 app.use('/', (req, res) => {
     res.send('Hello from Express server!');
 });
 
 
-const { broadcastMatchCreated } = attachWebsocketServer(server);
+const { broadcastMatchCreated, broadcastCommentary } = attachWebSocketServer(server);
 app.locals.broadcastMatchCreated = broadcastMatchCreated;
+app.locals.broadcastCommentary = broadcastCommentary;
 
 server.listen(PORT, HOST, () => {
     const boundPort = server.address().port;
